@@ -1,0 +1,37 @@
+name: Viewport regression
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  viewport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run build && bun run test
+      - run: bunx --no-install playwright install --with-deps --only-shell chromium
+      - name: Verify long article headings at narrow widths
+        run: |
+          set -euo pipefail
+          bun run preview --host 127.0.0.1 --port 4321 > /tmp/portfolio-preview.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 1 http://127.0.0.1:4321/ >/dev/null; then
+              bun run test:viewport
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/portfolio-preview.log
+          exit 1
