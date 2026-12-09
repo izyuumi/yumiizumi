@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node scripts/check-build.mjs"
+    "test": "node scripts/check-build.mjs",
+    "test:viewport": "node scripts/check-viewport.mjs"
   },
   "dependencies": {
     "@astrojs/react": "4.4.2",
@@ -40,6 +41,7 @@
   "devDependencies": {
     "@types/markdown-it": "^13.0.4",
     "@types/sanitize-html": "^2.15.0",
+    "playwright": "1.63.0",
     "tw-animate-css": "^1.2.8"
   },
   "pnpm": {
